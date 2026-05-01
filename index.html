@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>🎲 DICE GOD | Tebak 9 Dadu - Max 54</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #000000 0%, #0a0a0a 100%);
+            font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+
+        /* Container */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Header with neon */
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 2px solid #00ffff;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #00ffff, #0088aa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: neonPulse 1.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes neonPulse {
+            from { text-shadow: 0 0 5px #00ffff; }
+            to { text-shadow: 0 0 20px #00ffff; }
+        }
+
+        .sub {
+            color: #888;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        /* Stats Card */
+        .stats-card {
+            background: rgba(0,255,255,0.05);
+            border: 1px solid rgba(0,255,255,0.2);
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #00ffff;
+        }
+
+        /* Guess Input */
+        .guess-section {
+            background: #0a0a0a;
+            border-radius: 24px;
+            padding: 25px;
+            border: 1px solid #1a1a1a;
+            margin-bottom: 25px;
+        }
+
+        .guess-title {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .guess-input-wrapper {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .guess-input-wrapper input {
+            flex: 2;
+            min-width: 150px;
+            padding: 16px 20px;
+            font-size: 24px;
+            text-align: center;
+            background: #000;
+            border: 2px solid #00ffff;
+            color: #00ffff;
+            border-radius: 60px;
+            font-weight: bold;
+            outline: none;
+        }
+
+        .guess-input-wrapper button {
+            background: linear-gradient(135deg, #00ffff, #0099cc);
+            border: none;
+            padding: 16px 32px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 16px;
+            color: #000;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .guess-input-wrapper button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(0,255,255,0.5);
+        }
+
+        /* Dice Result */
+        .dice-section {
+            background: #0a0a0a;
+            border-radius: 24px;
+            padding: 25px;
+            border: 1px solid #1a1a1a;
+            margin-bottom: 25px;
+        }
+
+        .dice-title {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 18px;
+            color: #00ffff;
+        }
+
+        .dice-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .dice {
+            background: #111;
+            border-radius: 16px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid #2a2a2a;
+            transition: 0.2s;
+        }
+
+        .dice.roll-animation {
+            animation: shake 0.3s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .dice-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #00ffff;
+        }
+
+        .dice-label {
+            font-size: 10px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .total-score {
+            text-align: center;
+            padding: 15px;
+            background: rgba(0,255,255,0.1);
+            border-radius: 16px;
+            font-size: 20px;
+        }
+
+        .total-score span {
+            color: #00ffff;
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        /* Result Message */
+        .result-message {
+            background: #0a0a0a;
+            border-radius: 24px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 25px;
+            border-left: 4px solid #00ffff;
+        }
+
+        .win {
+            color: #0f0;
+        }
+
+        .lose {
+            color: #ff4444;
+        }
+
+        /* Leaderboard / History */
+        .history-section {
+            background: #0a0a0a;
+            border-radius: 24px;
+            padding: 25px;
+            border: 1px solid #1a1a1a;
+        }
+
+        .history-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #00ffff;
+        }
+
+        .history-list {
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            background: #111;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            border-left: 3px solid #00ffff;
+        }
+
+        .history-won {
+            color: #0f0;
+        }
+
+        .history-lost {
+            color: #ff4444;
+        }
+
+        .reset-btn {
+            background: #1a1a1a;
+            border: 1px solid #ff4444;
+            color: #ff4444;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 15px;
+            width: 100%;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #444;
+            font-size: 11px;
+            margin-top: 30px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #00ffff;
+            border-radius: 3px;
+        }
+
+        @media (max-width: 500px) {
+            .dice-value {
+                font-size: 24px;
+            }
+            .guess-input-wrapper input {
+                font-size: 18px;
+                padding: 12px;
+            }
+            .guess-input-wrapper button {
+                padding: 12px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🎲 DICE GOD</h1>
+        <div class="sub">Tebak jumlah 9 dadu | Maksimal 54 | Hadiah Saldo</div>
+    </div>
+
+    <div class="stats-card">
+        <div class="stat-item">
+            <div class="stat-label">💰 SALDO ANDA</div>
+            <div class="stat-value" id="balance">0</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">🎯 JUMLAH MAIN</div>
+            <div class="stat-value" id="totalPlays">0</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">🏆 TOTAL MENANG</div>
+            <div class="stat-value" id="totalWins">0</div>
+        </div>
+    </div>
+
+    <div class="guess-section">
+        <div class="guess-title">🎲 MASUKKAN TEBAKAN ANDA</div>
+        <div class="guess-input-wrapper">
+            <input type="number" id="guessInput" placeholder="Angka 9 - 54" min="9" max="54" value="27">
+            <button id="playBtn">⚡ MAIN SEKARANG</button>
+        </div>
+        <p style="font-size: 11px; color: #666; text-align: center; margin-top: 12px;">
+            Minimal tebakan: 9 | Maksimal: 54 | Hadiah: +100 per tebakan benar
+        </p>
+    </div>
+
+    <div class="dice-section">
+        <div class="dice-title">🎲 HASIL LEMPARAN 9 DADU</div>
+        <div class="dice-grid" id="diceGrid">
+            <!-- 9 dadu akan di render via JS -->
+        </div>
+        <div class="total-score">
+            TOTAL: <span id="totalDice">0</span> / 54
+        </div>
+    </div>
+
+    <div class="result-message" id="resultMessage">
+        ✨ Klik "MAIN SEKARANG" untuk mulai ✨
+    </div>
+
+    <div class="history-section">
+        <div class="history-title">📜 RIWAYAT PERMAINAN</div>
+        <div class="history-list" id="historyList">
+            <div style="text-align: center; color: #666; padding: 20px;">Belum ada riwayat</div>
+        </div>
+        <button class="reset-btn" id="resetBtn">🔄 RESET SEMUA DATA</button>
+    </div>
+</div>
+
+<footer>
+    © 2026 DICE GOD - ZIXXCODE | 9 Dadu | Maksimal 54 | Saldo Tersimpan Otomatis
+</footer>
+
+<script>
+    // ==========================================
+    // DICE GAME - 9 DADU (MAX 54)
+    // PAKAI LOCALSTORAGE (TANPA SERVER)
+    // ==========================================
+
+    // Data Player (database via LocalStorage)
+    let playerData = {
+        balance: 0,
+        totalPlays: 0,
+        totalWins: 0,
+        history: [] // max 20
+    };
+
+    // Prize per tebakan benar
+    const PRIZE_AMOUNT = 100;
+
+    // Load data dari LocalStorage
+    function loadData() {
+        const saved = localStorage.getItem('dicegod_player');
+        if(saved) {
+            try {
+                const parsed = JSON.parse(saved);
+                playerData.balance = parsed.balance || 0;
+                playerData.totalPlays = parsed.totalPlays || 0;
+                playerData.totalWins = parsed.totalWins || 0;
+                playerData.history = parsed.history || [];
+            } catch(e) {}
+        }
+        updateUI();
+    }
+
+    // Save data ke LocalStorage
+    function saveData() {
+        localStorage.setItem('dicegod_player', JSON.stringify({
+            balance: playerData.balance,
+            totalPlays: playerData.totalPlays,
+            totalWins: playerData.totalWins,
+            history: playerData.history.slice(0, 20)
+        }));
+    }
+
+    // Update UI stats
+    function updateUI() {
+        document.getElementById('balance').innerText = playerData.balance.toLocaleString();
+        document.getElementById('totalPlays').innerText = playerData.totalPlays;
+        document.getElementById('totalWins').innerText = playerData.totalWins;
+        renderHistory();
+    }
+
+    // Roll 9 dadu (nilai random 1-6)
+    function rollDice() {
+        const dice = [];
+        for(let i = 0; i < 9; i++) {
+            dice.push(Math.floor(Math.random() * 6) + 1);
+        }
+        return dice;
+    }
+
+    // Animasi roll
+    async function animateRoll(diceValues) {
+        const diceElements = document.querySelectorAll('.dice');
+        for(let i = 0; i < diceElements.length; i++) {
+            diceElements[i].classList.add('roll-animation');
+            // Simulasi angka berubah cepat
+            let counter = 0;
+            const interval = setInterval(() => {
+                if(counter < 8) {
+                    const randomVal = Math.floor(Math.random() * 6) + 1;
+                    diceElements[i].querySelector('.dice-value').innerText = randomVal;
+                    counter++;
+                } else {
+                    clearInterval(interval);
+                    diceElements[i].querySelector('.dice-value').innerText = diceValues[i];
+                    diceElements[i].classList.remove('roll-animation');
+                }
+            }, 50);
+            await new Promise(r => setTimeout(r, 60));
+        }
+    }
+
+    // Render dadu di grid
+    function renderDice(diceValues) {
+        const grid = document.getElementById('diceGrid');
+        grid.innerHTML = '';
+        for(let i = 0; i < diceValues.length; i++) {
+            const diceDiv = document.createElement('div');
+            diceDiv.className = 'dice';
+            diceDiv.innerHTML = `
+                <div class="dice-value">${diceValues[i]}</div>
+                <div class="dice-label">Dadu ${i+1}</div>
+            `;
+            grid.appendChild(diceDiv);
+        }
+    }
+
+    // Tambah riwayat
+    function addHistory(guess, total, isWin, winAmount) {
+        const historyItem = {
+            time: new Date().toLocaleTimeString('id-ID'),
+            date: new Date().toLocaleDateString('id-ID'),
+            guess: guess,
+            total: total,
+            isWin: isWin,
+            winAmount: winAmount
+        };
+        playerData.history.unshift(historyItem);
+        if(playerData.history.length > 20) playerData.history.pop();
+        saveData();
+        renderHistory();
+    }
+
+    // Render riwayat
+    function renderHistory() {
+        const historyDiv = document.getElementById('historyList');
+        if(playerData.history.length === 0) {
+            historyDiv.innerHTML = '<div style="text-align: center; color: #666; padding: 20px;">Belum ada riwayat</div>';
+            return;
+        }
+        historyDiv.innerHTML = playerData.history.map(h => `
+            <div class="history-item">
+                <div>${h.date} ${h.time}</div>
+                <div>Tebak: ${h.guess} | Hasil: ${h.total}</div>
+                <div class="${h.isWin ? 'history-won' : 'history-lost'}">${h.isWin ? `+${h.winAmount}` : 'Kalah'}</div>
+            </div>
+        `).join('');
+    }
+
+    // Tampilkan pesan hasil
+    function showMessage(isWin, guess, total, winAmount) {
+        const msgDiv = document.getElementById('resultMessage');
+        if(isWin) {
+            msgDiv.innerHTML = `
+                <div class="win">🎉 SELAMAT! TEBAKAN ANDA BENAR! 🎉</div>
+                <div>Tebakan: ${guess} | Hasil Dadu: ${total}</div>
+                <div>✨ Anda mendapat hadiah +${winAmount} ✨</div>
+            `;
+        } else {
+            msgDiv.innerHTML = `
+                <div class="lose">😔 SAYANG SEKALI! TEBAKAN ANDA SALAH 😔</div>
+                <div>Tebakan: ${guess} | Hasil Dadu: ${total}</div>
+                <div>✨ Coba lagi lain kali! ✨</div>
+            `;
+        }
+    }
+
+    // Main game
+    async function playGame() {
+        const guessInput = document.getElementById('guessInput');
+        let guess = parseInt(guessInput.value);
+        
+        // Validasi
+        if(isNaN(guess)) {
+            alert('Masukkan angka yang valid!');
+            return;
+        }
+        if(guess < 9 || guess > 54) {
+            alert('Tebakan harus antara 9 - 54!');
+            return;
+        }
+        
+        // Disable button selama rolling
+        const playBtn = document.getElementById('playBtn');
+        playBtn.disabled = true;
+        playBtn.textContent = '🎲 MELEMPAR DADU...';
+        
+        // Roll dadu
+        const diceValues = rollDice();
+        const total = diceValues.reduce((a,b) => a + b, 0);
+        
+        // Render dadu dengan animasi
+        renderDice(diceValues);
+        await animateRoll(diceValues);
+        
+        // Update total display
+        document.getElementById('totalDice').innerText = total;
+        
+        // Cek menang/kalah
+        const isWin = (guess === total);
+        let winAmount = 0;
+        
+        if(isWin) {
+            winAmount = PRIZE_AMOUNT;
+            playerData.balance += winAmount;
+            playerData.totalWins++;
+        }
+        
+        playerData.totalPlays++;
+        
+        // Update UI stats
+        updateUI();
+        
+        // Simpan riwayat
+        addHistory(guess, total, isWin, winAmount);
+        
+        // Tampilkan pesan
+        showMessage(isWin, guess, total, winAmount);
+        
+        // Simpan data
+        saveData();
+        
+        // Enable button
+        playBtn.disabled = false;
+        playBtn.textContent = '⚡ MAIN SEKARANG';
+    }
+    
+    // Reset data
+    function resetData() {
+        if(confirm('⚠️ Yakin reset semua data? Saldo dan riwayat akan hilang!')) {
+            playerData = {
+                balance: 0,
+                totalPlays: 0,
+                totalWins: 0,
+                history: []
+            };
+            saveData();
+            updateUI();
+            renderHistory();
+            
+            // Reset tampilan dadu
+            const defaultDice = [1,1,1,1,1,1,1,1,1];
+            renderDice(defaultDice);
+            document.getElementById('totalDice').innerText = 9;
+            document.getElementById('resultMessage').innerHTML = '✨ Data sudah direset! Silakan main lagi ✨';
+            document.getElementById('guessInput').value = 27;
+            
+            // Clear result message after 2 seconds
+            setTimeout(() => {
+                if(document.getElementById('resultMessage').innerHTML.includes('Data sudah direset')) {
+                    document.getElementById('resultMessage').innerHTML = '✨ Klik "MAIN SEKARANG" untuk mulai ✨';
+                }
+            }, 3000);
+        }
+    }
+    
+    // Inisialisasi dadu default
+    function initDice() {
+        const defaultDice = [1,1,1,1,1,1,1,1,1];
+        renderDice(defaultDice);
+        document.getElementById('totalDice').innerText = 9;
+    }
+    
+    // Event listeners
+    document.getElementById('playBtn').addEventListener('click', playGame);
+    document.getElementById('resetBtn').addEventListener('click', resetData);
+    
+    // Enter key support
+    document.getElementById('guessInput').addEventListener('keypress', (e) => {
+        if(e.key === 'Enter') playGame();
+    });
+    
+    // Load data & init
+    loadData();
+    initDice();
+    
+    console.log('🎲 DICE GOD READY! - ZIXXCODE');
+    console.log('Maksimal angka: 54 (9 dadu x 6)');
+    console.log('Hadiah per tebakan benar: 100 saldo');
+</script>
+</body>
+</html>
